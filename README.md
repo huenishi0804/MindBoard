@@ -8,7 +8,9 @@
 
 ## デモ動画
 
-（YouTube の限定公開リンクをここに入れる）
+[![MindBoard デモ動画](https://img.youtube.com/vi/dzO_H7G5nZU/hqdefault.jpg)](https://youtu.be/dzO_H7G5nZU)
+
+https://youtu.be/dzO_H7G5nZU（Vision Pro の画面収録。図を黒板にスナップ → 固定 → 左手で濃さを調整 → チョークでなぞる）
 
 ## 主な機能
 
