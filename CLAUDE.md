@@ -37,7 +37,8 @@ ContentView(ornamentボタン)からImmersiveView(Entity実体)への命令は�
 
 - `pendingSnap: Bool` — スナップ実行のワンショット指令(ImmersiveViewが消費後に自分でfalseに戻す)
 - `isLocked: Bool` — `InputTargetComponent` の付け外しに反映
-- `overlayOpacity: Float` — `OpacityComponent` 更新
+- `overlayOpacity: Float` — `OpacityComponent` 更新（範囲は `AppModel.opacityRange`。スライダーと左手の操作で共通）
+- `isRollLocked: Bool` — 回転ジェスチャから傾き（画像の面内の回転）を取り除く
 - `selectedImageID` — `.task(id:)` でテクスチャ再構築
 
 新機能を足すときも原則この方式に従う(Window側にEntity参照を持たせない)。
@@ -69,9 +70,18 @@ ContentView(ornamentボタン)からImmersiveView(Entity実体)への命令は�
 
 `isLocked == true` のとき `InputTargetComponent` をエンティティから除去する。これにより look+pinch ジェスチャの対象から外れる。ユーザがチョークを握ったときのピンチ状指形で画像が動いてしまうのを防ぐ目的。
 
+### 傾き固定 (`isRollLocked`)
+
+回転ジェスチャの結果から、法線（ローカル +Z）は残して上方向をワールド上方向の投影にそろえる（`ImmersiveView.uprightOrientation`、スナップと同じ基底の作り方）。法線が真上・真下に近いときは nil を返し、向きを更新しない。
+
+### 左手で濃さを変える (`ImmersiveView.runHandTracking`)
+
+`HandTrackingProvider` を平面検出とは別の `ARKitSession` で動かす（手の許可が拒否されても平面検出は止まらない）。左手の親指先と人差し指先が 1.5cm 未満でつまみ開始、3.5cm 以上で終了（ヒステリシス）。つまんだ点の高さの変化 × `opacityPerMeter` で濃さを変える。**固定モードのときだけ有効**（固定していないと、画像を見ながら左手でつまむとシステムのドラッグで画像も動くため）。つまんでいる間、手の上に attachment の `OpacityHUD`（BillboardComponent）を出す。
+
 ## Info.plist 必須エントリ
 
 - `NSPhotoLibraryUsageDescription` — PhotosPicker用
 - `NSWorldSensingUsageDescription` — ARKit用(平面検出・ワールドトラッキング両方をカバー)
+- `NSHandsTrackingUsageDescription` — 左手で濃さを変える操作用
 
 許可拒否時は `runPlaneDetection` の catch でログ出力のみ。UI上はスナップボタンが永久にdisableのままになるので、それが症状。

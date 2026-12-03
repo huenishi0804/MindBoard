@@ -21,10 +21,14 @@ final class AppModel {
     var selectedImageID: SavedImage.ID?
     var immersiveSpaceState: ImmersiveSpaceState = .closed
     var overlayOpacity: Float = 0.45
+    /// 画像の濃さ（overlayOpacity）の範囲。スライダーと左手の操作で共通に使う
+    static let opacityRange: ClosedRange<Float> = 0.1...1.0
 
     var detectedPlanes: [UUID: PlaneSnapshot] = [:]
     var pendingSnap: Bool = false
     var isLocked: Bool = false
+    /// 傾き（画像の右や左を上げる向きの回転）を止める。回転は左右・上下の向きだけになる
+    var isRollLocked: Bool = true
 
     var selectedImage: SavedImage? {
         guard let id = selectedImageID else { return nil }

@@ -12,6 +12,7 @@ struct ContentView: View {
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
 
     @State private var pickerItem: PhotosPickerItem?
+    @State private var imagePendingDeletion: SavedImage?
 
     var body: some View {
         @Bindable var appModel = appModel
@@ -39,11 +40,8 @@ struct ContentView: View {
                                     appModel.selectedImageID = image.id
                                 }
                                 .contextMenu {
-                                    Button("削除", role: .destructive) {
-                                        try? appModel.library.delete(image)
-                                        if appModel.selectedImageID == image.id {
-                                            appModel.selectedImageID = nil
-                                        }
+                                    Button("削除", systemImage: "trash", role: .destructive) {
+                                        imagePendingDeletion = image
                                     }
                                 }
                             }
@@ -59,6 +57,31 @@ struct ContentView: View {
                         Label("追加", systemImage: "plus")
                     }
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .destructive) {
+                        imagePendingDeletion = appModel.selectedImage
+                    } label: {
+                        Label("選んだ画像を削除", systemImage: "trash")
+                    }
+                    .disabled(appModel.selectedImage == nil)
+                    .help("選んでいる画像をアプリから削除")
+                }
+            }
+            .confirmationDialog(
+                "この画像を削除しますか？",
+                isPresented: Binding(
+                    get: { imagePendingDeletion != nil },
+                    set: { if !$0 { imagePendingDeletion = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: imagePendingDeletion
+            ) { image in
+                Button("削除", role: .destructive) {
+                    delete(image)
+                }
+                Button("キャンセル", role: .cancel) {}
+            } message: { _ in
+                Text("アプリに取り込んだ画像だけを削除します。写真アプリの元の画像は消えません。黒板に表示中の画像なら、表示も消えます。")
             }
             .ornament(attachmentAnchor: .scene(.bottom)) {
                 controlPanel
@@ -84,7 +107,7 @@ struct ContentView: View {
             HStack(spacing: 8) {
                 Image(systemName: "circle.lefthalf.filled")
                     .foregroundStyle(.secondary)
-                Slider(value: $appModel.overlayOpacity, in: 0.15...0.95)
+                Slider(value: $appModel.overlayOpacity, in: AppModel.opacityRange)
                     .frame(width: 220)
                 Image(systemName: "circle.fill")
                     .foregroundStyle(.secondary)
@@ -103,6 +126,14 @@ struct ContentView: View {
                 || appModel.detectedPlanes.isEmpty
                 || appModel.isLocked
             )
+
+            Divider().frame(height: 24)
+
+            Toggle(isOn: $appModel.isRollLocked) {
+                Label("傾きを固定", systemImage: "level")
+            }
+            .toggleStyle(.button)
+            .disabled(appModel.isLocked)
 
             Divider().frame(height: 24)
 
@@ -136,6 +167,14 @@ struct ContentView: View {
                 || appModel.immersiveSpaceState == .inTransition
             )
         }
+    }
+
+    private func delete(_ image: SavedImage) {
+        if appModel.selectedImageID == image.id {
+            appModel.selectedImageID = nil
+        }
+        try? appModel.library.delete(image)
+        imagePendingDeletion = nil
     }
 
     private func toggleImmersive() async {
