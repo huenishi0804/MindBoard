@@ -10,7 +10,7 @@
 
 [![MindBoard デモ動画](https://img.youtube.com/vi/dzO_H7G5nZU/hqdefault.jpg)](https://youtu.be/dzO_H7G5nZU)
 
-https://youtu.be/dzO_H7G5nZU（Vision Pro の画面収録。図を黒板にスナップ → 固定 → 左手で濃さを調整 → チョークでなぞる）
+https://youtu.be/dzO_H7G5nZU（Vision Pro の画面収録）
 
 ## 主な機能
 
